@@ -1,0 +1,12 @@
+{
+  "name": "combostore-optimizer",
+  "version": "2.0.1",
+  "description": "ComboStore Optimizer - Otimizacao Completa Windows, GPU, RAM, Rede, Emulador e Monitoramento",
+  "main": "main.js",
+  "author": "Combo 2X",
+  "license": "Proprietary",
+  "scripts": {
+    "test": "node --test *.test.js",
+    "build": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/build.ps1"
+  }
+}

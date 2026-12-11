@@ -1,0 +1,8 @@
+work/
+dist/
+node_modules/
+credentials.bundle.json
+ai-credential.json
+ai-journal.jsonl
+.env
+*.exe

@@ -1,0 +1,48 @@
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const os = require('node:os')
+const path = require('node:path')
+const { createOptimizerAI, loadCatalog, validatePlan } = require('./optimizer-ai')
+const safeStorage = { isEncryptionAvailable: () => true, encryptString: value => Buffer.from(value.split('').reverse().join('')), decryptString: value => value.toString().split('').reverse().join('') }
+test('AI can only select named reversible local actions; generated commands never execute', () => {
+  const catalog = loadCatalog(__dirname)
+  assert.ok(catalog.length)
+  assert.equal(catalog.some(item => /defender|isolation|winupdate|bloat/.test(item.id)), false)
+  assert.throws(() => validatePlan({ summary: 'x', actions: [{ id: 'arbitrary-script', reason: 'x', script: 'evil' }] }, catalog))
+  const input = { summary: 'x', actions: [{ id: catalog[0].id, reason: 'medição', script: 'evil' }] }
+  assert.equal(validatePlan(input, catalog).actions[0].script, undefined)
+  assert.throws(() => validatePlan({ ...input, actions: [input.actions[0], input.actions[0]] }, catalog))
+})
+test('analysis reads measured hardware and cannot apply before a reviewed plan', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'combo-ai-'))
+  try {
+    let executed = 0, prompt
+    const action = loadCatalog(__dirname)[0]
+    const ai = createOptimizerAI({ root: __dirname, userData: root, safeStorage,
+      collectHardware: async () => ({ cpu: { Name: 'Measured CPU' }, os: { FreePhysicalMemory: 2048 } }),
+      execute: async () => { executed++; return { ok: true, code: 0 } },
+      request: async (_, body) => { prompt = JSON.parse(body.input[0].content); assert.equal(body.store, false); return { summary: 'Plano medido', warnings: [], actions: [{ id: action.id, reason: 'objetivo informado' }] } } })
+    ai.saveKey('test-key-12345')
+    assert.ok(!fs.readFileSync(path.join(root, 'ai-credential.json'), 'utf8').includes('test-key-12345'))
+    await assert.rejects(() => ai.apply([action.id]), /Gere um plano/)
+    const plan = await ai.analyze('Jogos')
+    assert.equal(prompt.hardware.cpu.Name, 'Measured CPU'); assert.equal(plan.actions[0].id, action.id); assert.equal(executed, 0)
+    await assert.rejects(() => ai.apply(['unknown']), /ausente/)
+    assert.equal((await ai.apply([action.id])).ok, true); assert.equal(executed, 1)
+    assert.equal((await ai.apply([action.id], 'revert')).ok, true); assert.equal(executed, 2)
+    assert.equal(fs.readFileSync(path.join(root, 'ai-journal.jsonl'), 'utf8').trim().split('\n').length, 2)
+  } finally { fs.rmSync(root, { recursive: true, force: true }) }
+})
+test('hardware mismatch is rejected and Stop cancels analysis', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'combo-ai-'))
+  try {
+    const options = { root: __dirname, userData: root, safeStorage, collectHardware: async () => ({ cpu: { Name: 'Intel CPU' } }), execute: async () => { throw new Error('must not execute') } }
+    const invalid = createOptimizerAI({ ...options, request: async () => ({ summary: 'x', actions: [{ id: 'amd-ryzen-cpu', reason: 'x' }] }) })
+    invalid.saveKey('test-key-12345'); await assert.rejects(() => invalid.analyze('jogos'), /incompatível/)
+    let ready
+    const entered = new Promise(resolve => { ready = resolve })
+    const ai = createOptimizerAI({ ...options, request: (_, __, signal) => new Promise((resolve, reject) => { signal.addEventListener('abort', () => reject(new Error('cancelled')), { once: true }); ready() }) })
+    const analysis = ai.analyze('jogos'); await entered; ai.cancel(); await assert.rejects(() => analysis, /cancelled/); assert.equal(ai.status().busy, false)
+  } finally { fs.rmSync(root, { recursive: true, force: true }) }
+})

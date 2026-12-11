@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ComboStore Optimizer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Animated Cyberpunk Wallpapers & Particles -->
+  <div id="wallpaper-layer" class="wallpaper-layer wp-night-city">
+    <div class="wp-grid"></div>
+    <div class="wp-horizon"></div>
+    <div class="wp-scanlines"></div>
+    <div class="wp-vignette"></div>
+  </div>
+  <div id="wallpaper-custom" class="wallpaper-custom"></div>
+  <canvas id="particles-canvas" class="particles-canvas"></canvas>
+
+  <div class="app-shell">
+    <!-- Custom Frameless Titlebar -->
+    <header class="titlebar">
+      <div class="titlebar-left">
+        <div class="brand-pill">2X</div>
+        <span class="brand-name">ComboStore Optimizer</span>
+        <span class="brand-version">v2.0.1 • 100% Combo 2X • Tempo Real + Monitoramento</span>
+        <span id="admin-badge" class="status-badge">Verificando Admin...</span>
+      </div>
+      <div class="titlebar-right">
+        <button id="btn-restore-point" class="tb-action-btn" title="Criar Ponto de Restauração">
+          <span>Ponto de Restauração</span>
+        </button>
+        <button id="btn-wintweaks" class="tb-action-btn" title="Abrir Aba de Tweaks Windows Integrada">
+          <span>Tweaks Windows</span>
+        </button>
+        <div class="win-controls">
+          <button id="win-min" class="win-btn" title="Minimizar">—</button>
+          <button id="win-max" class="win-btn" title="Maximizar">□</button>
+          <button id="win-close" class="win-btn win-close" title="Fechar">✕</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <!-- Left Icon Rail + Sidebar -->
+      <aside class="sidebar">
+        <div class="nav-group">
+          <div class="nav-label">INÍCIO & MONITOR</div>
+          <button class="nav-item" data-tab="ai"><span>GPT Sol · Análise do PC</span></button>
+          <button class="nav-item active" data-tab="quick">
+            <span class="nav-dot"></span><span>Início & Preset</span>
+          </button>
+          <button class="nav-item" data-tab="monitor">
+            <span class="nav-dot"></span><span>Monitoramento Ao Vivo</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-label">TEMPO REAL (COMBOMEM)</div>
+          <button class="nav-item" data-tab="ram">
+            <span class="nav-dot"></span><span>Dashboard RAM</span>
+          </button>
+          <button class="nav-item" data-tab="autoprio">
+            <span class="nav-dot"></span><span>Priorização Automática</span>
+          </button>
+          <button class="nav-item" data-tab="gameprio">
+            <span class="nav-dot"></span><span>Jogo / Prioridade</span>
+          </button>
+          <button class="nav-item" data-tab="ultra">
+            <span class="nav-dot"></span><span>Modo Ultra</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-label">OTIMIZAÇÃO</div>
+          <button class="nav-item" data-tab="cpu">
+            <span class="nav-dot"></span><span>CPU & Energia</span>
+          </button>
+          <button class="nav-item" data-tab="gpu">
+            <span class="nav-dot"></span><span>GPU & DirectX</span>
+          </button>
+          <button class="nav-item" data-tab="emulator">
+            <span class="nav-dot"></span><span>Emulador & FF</span>
+          </button>
+          <button class="nav-item" data-tab="network">
+            <span class="nav-dot"></span><span>Rede & Ping</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-label">SISTEMA & DISCO</div>
+          <button class="nav-item" data-tab="wintweaks">
+            <span class="nav-dot"></span><span>Tweaks Windows</span>
+          </button>
+          <button class="nav-item" data-tab="privacy">
+            <span class="nav-dot"></span><span>Privacidade & Update</span>
+          </button>
+          <button class="nav-item" data-tab="disk">
+            <span class="nav-dot"></span><span>Compactação & Disco</span>
+          </button>
+          <button class="nav-item" data-tab="apps">
+            <span class="nav-dot"></span><span>Desinstalador Pro</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-label">CONFIG & VISUAL</div>
+          <button class="nav-item" data-tab="settings">
+            <span class="nav-dot"></span><span>Configurações</span>
+          </button>
+          <button class="nav-item" data-tab="appearance">
+            <span class="nav-dot"></span><span>Temas & Cyberpunk</span>
+          </button>
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="telemetry-mini">
+            <div class="tele-row">
+              <span id="side-rt-status" style="display:flex;align-items:center;gap:6px;"><span class="rt-dot"></span>Otimização ativa</span>
+              <strong id="side-ram">--%</strong>
+            </div>
+            <div class="tele-bar"><div id="side-ram-fill" class="tele-fill"></div></div>
+            <div class="tele-row"><span>Disco C:</span><strong id="side-disk">-- GB</strong></div>
+            <div class="tele-row"><span>Plano</span><strong id="side-plan">--</strong></div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="main-area">
+        <!-- Tab Header -->
+        <div class="page-head">
+          <div>
+            <h1 id="page-title">Início & Preset Completo</h1>
+            <p id="page-sub">Unificação completa dos otimizadores E:\oti com execução direta via Kernel/Registry/PowerShell.</p>
+          </div>
+          <div class="page-actions">
+            <button id="btn-apply-all-tab" class="primary-btn">Aplicar Tudo desta Aba</button>
+            <button id="btn-toggle-console" class="ghost-btn">Console</button>
+          </div>
+        </div>
+
+        <!-- Dynamic Tab Container -->
+        <div id="tab-content" class="tab-content"></div>
+
+        <!-- Live Log Console Drawer -->
+        <section id="console-drawer" class="console-drawer">
+          <div class="console-head">
+            <span>CONSOLE DE EXECUÇÃO EM TEMPO REAL</span>
+            <div class="console-actions">
+              <button id="btn-clear-log" class="mini-btn">Limpar</button>
+              <button id="btn-hide-log" class="mini-btn">Ocultar</button>
+            </div>
+          </div>
+          <div id="console-body" class="console-body"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="themes.js"></script>
+  <script src="tweaks.js"></script>
+  <script src="wintweaks.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>
