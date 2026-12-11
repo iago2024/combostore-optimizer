@@ -19,7 +19,7 @@ O aplicativo não executa scripts gerados pelo modelo. IDs desconhecidos, repeti
 - 17 abas e 122 instâncias de botões do conteúdo: handlers presentes e invocados em uma interface de teste com APIs simuladas, sem erro JavaScript.
 - 93 scripts de aplicação/reversão: sintaxe validada pelo parser do Windows PowerShell, sem executar os ajustes.
 - Testes automatizados da IA: validação do plano, rejeição de comandos/IDs estranhos, hardware incompatível, ausência de execução durante análise, reversão cadastrada e cancelamento.
-- Uma análise real pelo GPT Pro privado foi concluída após conferir a identidade do PC e o IP autorizado. Nenhum ajuste foi executado. A conexão Free, independente, respondeu HTTP 429 de cota da chave.
+- Uma análise real pelo GPT Pro privado foi concluída após conferir a identidade do PC e o IP autorizado. Nenhum ajuste foi executado. Após o reset de cota, uma análise real com a conexão Free da comunidade também foi concluída.
 
 Esses testes não comprovam o efeito de todos os ajustes no Windows nem ganhos de desempenho. Não foram aplicados presets, removidos aplicativos ou alterados serviços durante a auditoria.
 
