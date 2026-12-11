@@ -3,7 +3,7 @@ const { contextBridge, ipcRenderer } = require("electron")
 contextBridge.exposeInMainWorld("optimizerApi", {
   aiStatus: () => ipcRenderer.invoke('ai:status'),
   aiSaveKey: key => ipcRenderer.invoke('ai:saveKey', key),
-  aiAnalyze: goal => ipcRenderer.invoke('ai:analyze', goal),
+  aiAnalyze: (goal, source) => ipcRenderer.invoke('ai:analyze', goal, source),
   aiApply: (ids, mode) => ipcRenderer.invoke('ai:apply', ids, mode),
   aiCancel: () => ipcRenderer.invoke('ai:cancel'),
   winControl: (action) => ipcRenderer.invoke("win:control", action),

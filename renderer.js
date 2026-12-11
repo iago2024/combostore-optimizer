@@ -1966,6 +1966,7 @@ Write-Output "Preset Nivel 4 (MINIMO - Seguro/Padrao) aplicado."
   }
 
   let aiPlan = null;
+  let aiSource = null;
   let aiBusy = false;
   let aiGoal = "Jogos com estabilidade e baixa latência, preservando o uso normal do PC.";
   let aiMessage = "A análise envia à Xingchi os modelos de CPU/GPU, memória, Windows, discos, bateria e plano de energia. Não inclui hostname, números de série ou arquivos pessoais.";
@@ -1973,14 +1974,44 @@ Write-Output "Preset Nivel 4 (MINIMO - Seguro/Padrao) aplicado."
   function renderAiTab() {
     const wrapper = document.createElement("div"); wrapper.className = "ai-optimizer";
     const settings = document.createElement("section"); settings.className = "panel-box";
-    settings.innerHTML = `<h3>Conexão Combo 2X com o GPT 6.1 Sol</h3><p>GPT Sol 6.1 · chave armazenada com criptografia deste Windows.</p><div class="ai-actions"><input id="ai-key" class="search-input" type="password" autocomplete="off" placeholder="Sua chave Xingchi"/><button id="ai-save-key" class="ghost-btn">Salvar chave</button><span id="ai-key-status"></span></div><label for="ai-goal">Objetivo para este PC</label><textarea id="ai-goal" rows="3" maxlength="2000"></textarea><div class="ai-actions"><button id="ai-analyze" class="primary-btn">Analisar meu PC</button><button id="ai-cancel" class="ghost-btn">Parar análise</button></div><p id="ai-message" role="status"></p>`;
+    settings.innerHTML = `<h3>Conexão Combo 2X com o GPT 6.1 Sol</h3><div class="ai-actions">
+      <select class="search-input" id="ai-source" aria-label="Conexão do GPT Sol" disabled></select>
+      <span id="ai-key-status" role="status">Verificando conexões…</span>
+    </div>
+    <div id="ai-personal" hidden><div class="ai-actions">
+      <input id="ai-key" class="search-input" type="password" autocomplete="off" placeholder="Chave pessoal"/>
+      <button id="ai-save-key" class="ghost-btn">Salvar chave</button>
+    </div></div><label for="ai-goal">Objetivo para este PC</label><textarea id="ai-goal" rows="3" maxlength="2000"></textarea><div class="ai-actions"><button id="ai-analyze" class="primary-btn">Analisar meu PC</button><button id="ai-cancel" class="ghost-btn">Parar análise</button></div><p id="ai-message" role="status"></p>`;
     wrapper.append(settings);
     settings.querySelector("#ai-goal").value = aiGoal;
     settings.querySelector("#ai-goal").oninput = event => { aiGoal = event.target.value; };
     settings.querySelector("#ai-message").textContent = aiMessage;
-    settings.querySelector("#ai-analyze").disabled = aiBusy;
+    const source = settings.querySelector("#ai-source");
+    const keyStatus = settings.querySelector("#ai-key-status");
+    const analyze = settings.querySelector("#ai-analyze");
+    analyze.disabled = true;
     settings.querySelector("#ai-cancel").disabled = !aiBusy;
-    api.aiStatus().then(state => { settings.querySelector("#ai-key-status").textContent = state.configured ? (state.source === "owner" ? "Pro privado local · valida HWID, Windows e IP ao analisar" : state.source === "free" ? "Conexão Free incluída · sujeita à cota do provedor" : "Chave pessoal configurada") : "Configure a chave"; }).catch(() => {});
+    api.aiStatus().then(state => {
+      const labels = { free: "GPT Sol 6.1 Free", owner: "Pro privado", personal: "Chave pessoal", environment: "Chave do ambiente" };
+      const options = [...new Set([...state.sources, "personal"])];
+      for (const id of options) source.add(new Option(labels[id], id));
+      source.value = options.includes(aiSource) ? aiSource : state.configured ? state.source : "personal";
+      source.disabled = aiBusy;
+      source.onchange = () => {
+        aiSource = source.value;
+        const available = state.sources.includes(aiSource);
+        settings.querySelector("#ai-personal").hidden = aiSource !== "personal";
+        settings.querySelector("#ai-save-key").disabled = aiBusy;
+        keyStatus.textContent = {
+          free: "Conexão incluída · cota da comunidade",
+          owner: "Valida o PC, o perfil do Windows e o IP ao analisar",
+          personal: available ? "Chave salva neste Windows" : "Salve sua chave para analisar",
+          environment: "Configurada no ambiente"
+        }[aiSource];
+        analyze.disabled = aiBusy || !available;
+      };
+      source.onchange();
+    }).catch(error => { keyStatus.textContent = error.message; });
     settings.querySelector("#ai-save-key").onclick = async event => {
       event.currentTarget.disabled = true;
       try {
@@ -1994,7 +2025,7 @@ Write-Output "Preset Nivel 4 (MINIMO - Seguro/Padrao) aplicado."
     settings.querySelector("#ai-analyze").onclick = async () => {
       aiBusy = true; aiPlan = null; aiSelected.clear(); aiMessage = "Coletando hardware e consultando o modelo. Limite de 90 segundos."; renderTab();
       try {
-        const result = await api.aiAnalyze(aiGoal);
+        const result = await api.aiAnalyze(aiGoal, aiSource);
         if (!result.ok) throw new Error(result.error);
         aiPlan = result.data; aiMessage = "Plano pronto para revisão. Nenhum ajuste foi aplicado pela análise.";
       } catch (error) { aiMessage = error.message; }
@@ -2135,6 +2166,6 @@ Write-Output "Preset Nivel 4 (MINIMO - Seguro/Padrao) aplicado."
     renderTab();
     refreshTelemetry();
     setInterval(refreshTelemetry, 3500);
-    appendLog("ComboStore Optimizer v1.9 iniciado. Motor ComboMem Tempo Real + Modo Ultra + CPU prontos.", "ok");
+    appendLog("ComboStore Optimizer v2.0.2 iniciado. Motor ComboMem Tempo Real + Modo Ultra + CPU prontos.", "ok");
   })();
 })();

@@ -69,19 +69,31 @@ function createOptimizerAI({ root, userData, safeStorage, collectHardware, execu
   const credentialPath = path.join(userData, 'ai-credential.json')
   const journalPath = path.join(userData, 'ai-journal.jsonl')
   let plan = null, controller = null, busy = false
-  function key() {
-    if (process.env.XINGCHI_API_KEY) return process.env.XINGCHI_API_KEY
-    if (fs.existsSync(credentialPath)) {
-      try { return safeStorage.decryptString(Buffer.from(JSON.parse(fs.readFileSync(credentialPath, 'utf8')).encrypted, 'base64')) }
-      catch { throw new Error('A chave não pode ser lida neste perfil. Salve a chave Xingchi novamente.') }
-    }
-    const bundled = path.join(root, 'credentials.bundle.json')
-    if (fs.existsSync(bundled)) return JSON.parse(fs.readFileSync(bundled, 'utf8').replace(/^\uFEFF/, '')).xingchi || ''
-    return ''
+  const bundlePath = path.join(root, 'credentials.bundle.json')
+  function readFreeKey() {
+    if (!fs.existsSync(bundlePath)) return ''
+    const bundle = JSON.parse(fs.readFileSync(bundlePath, 'utf8').replace(/^\uFEFF/, ''))
+    return typeof bundle.xingchi === 'string' ? bundle.xingchi.trim() : ''
   }
   function status() {
-    let configured = false; try { configured = !!key() || ownerAvailable() } catch {}
-    return { configured, busy, model: MODEL, source: process.env.XINGCHI_API_KEY ? 'environment' : fs.existsSync(credentialPath) ? 'personal' : ownerAvailable() ? 'owner' : configured ? 'free' : 'none' }
+    const sources = []
+    if (readFreeKey()) sources.push('free')
+    if (process.env.XINGCHI_API_KEY) sources.push('environment')
+    if (fs.existsSync(credentialPath)) sources.push('personal')
+    if (ownerAvailable()) sources.push('owner')
+    return { configured: sources.length > 0, busy, model: MODEL, source: sources[0] || 'none', sources }
+  }
+  async function resolveKey(source) {
+    if (source === 'free') return readFreeKey()
+    if (source === 'environment') return process.env.XINGCHI_API_KEY
+    if (source === 'owner' && ownerAvailable() && resolveOwnerKey) return resolveOwnerKey()
+    if (source === 'personal' && fs.existsSync(credentialPath)) {
+      try {
+        const stored = JSON.parse(fs.readFileSync(credentialPath, 'utf8'))
+        return safeStorage.decryptString(Buffer.from(stored.encrypted, 'base64'))
+      } catch { throw new Error('A chave pessoal não pode ser lida neste perfil. Salve a chave novamente.') }
+    }
+    throw new Error('Conexão indisponível. Escolha outra conexão ou salve uma chave pessoal.')
   }
   function saveKey(value) {
     if (typeof value !== 'string' || value.trim().length < 8 || value.length > 512) throw new Error('Chave Xingchi inválida.')
@@ -92,14 +104,14 @@ function createOptimizerAI({ root, userData, safeStorage, collectHardware, execu
     fs.writeFileSync(credentialPath, JSON.stringify({ encrypted: encrypted.toString('base64') }), { mode: 0o600 })
     return status()
   }
-  async function analyze(goal) {
+  async function analyze(goal, source = status().source) {
     if (busy) throw new Error('Uma análise ou aplicação já está em andamento.')
     if (typeof goal !== 'string' || goal.length > 2000) throw new Error('Objetivo inválido.')
     busy = true; plan = null; controller = new AbortController()
     const timeout = setTimeout(() => controller?.abort(), 90000)
     try {
-      const useOwner = !process.env.XINGCHI_API_KEY && !fs.existsSync(credentialPath) && ownerAvailable() && resolveOwnerKey
-      const apiKey = useOwner ? await resolveOwnerKey() : key(); if (!apiKey) throw new Error('Configure a chave Xingchi antes de analisar.')
+      const apiKey = await resolveKey(source)
+      if (!apiKey) throw new Error('A conexão selecionada está sem chave.')
       const hardware = await collectHardware()
       controller.signal.throwIfAborted()
       const instructions = 'Você analisa um PC Windows e propõe um plano de otimização fundamentado nos dados medidos. Responda apenas JSON: {"summary":"...","warnings":["..."],"actions":[{"id":"id do catálogo","reason":"justificativa específica"}]}. Use somente IDs do catálogo e nunca gere scripts. Pode recomendar zero ações. Não invente sensores, gargalos, ganhos de FPS, compatibilidade ou medidas não fornecidas. Não confunda pouca RAM livre com defeito. Considere notebook, bateria, consumo e temperatura desconhecida. Não recomende tweaks específicos de AMD em outra CPU. MPO e HAGS precisam de diagnóstico; não são melhorias universais. DNS não aumenta FPS e depende da rede. Reversão do catálogo restaura valores predefinidos, não garante o estado original. Explique o que medir antes/depois. Responda em português.'

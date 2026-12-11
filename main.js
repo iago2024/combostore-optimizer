@@ -809,7 +809,7 @@ function discordSendActivity() {
         args: {
           pid: process.pid,
           activity: {
-            details: "ComboStore Optimizer v1.9",
+            details: "ComboStore Optimizer v2.0.2",
             state: stateTxt,
             timestamps: { start: DISCORD_BOOT_TS },
             assets: { large_image: "https://raw.githubusercontent.com/iago2024/codex-combostore/main/release/c2x-rpc.png", large_text: "ComboStore Optimizer" },
@@ -880,11 +880,11 @@ function updateTrayMenu() {
   const free = os.freemem()
   const usedPct = Math.round(((total - free) / total) * 100)
   const ultraArmed = !!appConfig.ultraMode && !appConfig.ultraPaused
-  tray.setToolTip(`ComboStore Optimizer v1.9 • RAM ${usedPct}% • Rebaixados: ${rtStats.demotedCount}${ultraArmed ? " • MODO ULTRA" : ""}`)
+  tray.setToolTip(`ComboStore Optimizer v2.0.2 • RAM ${usedPct}% • Rebaixados: ${rtStats.demotedCount}${ultraArmed ? " • MODO ULTRA" : ""}`)
 
   const menu = Menu.buildFromTemplate([
     {
-      label: `ComboStore Optimizer v1.9 (RAM ${usedPct}% | Rebaixados: ${rtStats.demotedCount})`,
+      label: `ComboStore Optimizer v2.0.2 (RAM ${usedPct}% | Rebaixados: ${rtStats.demotedCount})`,
       enabled: false,
     },
     { type: "separator" },
@@ -1007,7 +1007,7 @@ app.whenReady().then(async () => {
   }
   ipcMain.handle('ai:status', event => { trustedAI(event); return optimizerAI.status() })
   ipcMain.handle('ai:saveKey', (event, value) => { trustedAI(event); return aiResult(() => optimizerAI.saveKey(value)) })
-  ipcMain.handle('ai:analyze', (event, goal) => { trustedAI(event); return aiResult(() => optimizerAI.analyze(goal)) })
+  ipcMain.handle('ai:analyze', (event, goal, source) => { trustedAI(event); return aiResult(() => optimizerAI.analyze(goal, source)) })
   ipcMain.handle('ai:apply', (event, ids, mode) => { trustedAI(event); return aiResult(() => optimizerAI.apply(ids, mode)) })
   ipcMain.handle('ai:cancel', event => { trustedAI(event); optimizerAI.cancel(); return { ok: true } })
   const startMinimized = process.argv.includes("--minimized")

@@ -46,3 +46,26 @@ test('hardware mismatch is rejected and Stop cancels analysis', async () => {
     const analysis = ai.analyze('jogos'); await entered; ai.cancel(); await assert.rejects(() => analysis, /cancelled/); assert.equal(ai.status().busy, false)
   } finally { fs.rmSync(root, { recursive: true, force: true }) }
 })
+
+test('Free is the default on every start, independently of saved personal and owner credentials', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'combo-free-'))
+  try {
+    fs.copyFileSync(path.join(__dirname, 'tweaks.js'), path.join(root, 'tweaks.js'))
+    fs.writeFileSync(path.join(root, 'credentials.bundle.json'), JSON.stringify({ xingchi: 'test-community' }))
+    const used = []
+    const setup = () => createOptimizerAI({ root, userData: root, safeStorage, ownerAvailable: () => true,
+      resolveOwnerKey: async () => { throw new Error('IP bloqueado') },
+      collectHardware: async () => ({}),
+      request: async key => { used.push(key); return { summary: 'ok', actions: [] } } })
+    const ai = setup()
+    assert.equal(ai.status().source, 'free')
+    await ai.analyze('Jogos')
+    ai.saveKey('test-personal')
+    await ai.analyze('Jogos', 'personal')
+    await assert.rejects(ai.analyze('Jogos', 'owner'), /IP bloqueado/)
+    const restarted = setup()
+    assert.equal(restarted.status().source, 'free')
+    await restarted.analyze('Jogos')
+    assert.deepEqual(used, ['test-community', 'test-personal', 'test-community'])
+  } finally { fs.rmSync(root, { recursive: true, force: true }) }
+})
