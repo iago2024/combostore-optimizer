@@ -1,14 +1,14 @@
-# ComboStore Optimizer 2.0.2
+# ComboStore Optimizer 2.0.3
 
 O otimizador mantém os controles existentes e adiciona uma aba de análise por hardware com GPT Sol 6.1 via Xingchi.
 
 ## Análise com IA
 
-1. Abra **GPT Sol · Análise do PC**.
-2. O EXE da comunidade abre com **GPT Sol 6.1 Free** selecionado. A cota é compartilhada. Para usar uma chave pessoal salva neste Windows ou o Pro local autorizado, escolha a conexão no seletor. A escolha vale até fechar o aplicativo.
+1. Abra **Início e presets → Análise com GPT Sol**. Os tópicos laterais se recolhem ao abrir outro.
+2. Escolha uma conexão salva neste PC ou configure uma chave pessoal. A versão pública não inclui credenciais.
 3. Descreva o objetivo e clique em **Analisar meu PC**.
 4. Revise o diagnóstico, as limitações e cada justificativa. A coleta envia CPU, GPU, memória, versão do Windows, discos, bateria e plano de energia ao provedor. Não envia hostname, números de série ou arquivos pessoais.
-5. Selecione as ações que deseja e use **Aplicar selecionados**. A análise não aplica ajustes automaticamente. As ações do plano são limitadas ao catálogo local e possuem comandos de reversão predefinidos.
+5. Marque as ações que deseja ou use **Selecionar todas**. Confira a contagem e clique em **Aplicar selecionadas**. O resultado aparece em cada linha. A análise não aplica ajustes automaticamente. As ações do plano são limitadas ao catálogo local e possuem comandos de reversão predefinidos.
 
 O aplicativo não executa scripts gerados pelo modelo. IDs desconhecidos, repetidos ou fora do plano são rejeitados no processo principal. Uma recomendação de CPU AMD é rejeitada quando a CPU coletada não corresponde. As execuções são registradas em `%APPDATA%\ComboStore Optimizer\ai-journal.jsonl`.
 

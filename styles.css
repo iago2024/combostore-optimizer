@@ -199,7 +199,7 @@ html, body {
   gap: 14px;
   overflow-y: auto;
 }
-.nav-group { display: flex; flex-direction: column; gap: 3px; }
+.sidebar-links { min-height: 0; overflow-y: auto; scrollbar-width: thin; }
 .nav-label {
   font-size: 10px; font-weight: 700; letter-spacing: 0.9px;
   color: var(--text-muted); padding: 4px 10px;
@@ -813,3 +813,69 @@ html, body {
 .ai-plan-action { display:flex;gap:12px;padding:14px;border:1px solid var(--border-subtle);border-radius:10px;cursor:pointer; }
 .ai-plan-action input { align-self:flex-start;margin-top:5px; }
 .ai-plan-warning { color:var(--text-muted); }
+
+/* One open topic keeps the footer and conversation history within reach. */
+.sidebar-links { display: flex; flex-direction: column; gap: 4px; }
+.nav-topic { flex: none; }
+.nav-topic summary {
+  list-style: none; display: flex; align-items: center; gap: 10px;
+  padding: 10px; border-radius: 8px; font-size: 13px; font-weight: 600;
+  color: var(--text-base); cursor: pointer;
+}
+.nav-topic summary::-webkit-details-marker { display: none; }
+.nav-topic summary svg {
+  width: 17px; height: 17px; flex: none; stroke: currentColor; fill: none;
+  stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round;
+}
+.nav-topic summary::after {
+  content: ""; width: 6px; height: 6px; flex: none; margin: 0 4px 0 auto;
+  border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg);
+}
+.nav-topic[open] summary::after { transform: rotate(45deg); }
+.nav-topic summary:hover, .nav-topic[open] summary { background: var(--layer-2); color: var(--text-strong); }
+.nav-topic summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.nav-topic:has(.active) summary svg, .nav-topic[open] summary svg { color: var(--accent); }
+.topic-links {
+  margin: 5px 0 6px 18px; padding-left: 8px;
+  border-left: 1px solid var(--border-subtle); display: grid; gap: 2px;
+}
+.topic-links .nav-item { font-size: 12px; padding: 7px 8px; box-shadow: none; }
+.topic-links .nav-dot { flex: none; width: 5px; height: 5px; }
+.topic-links .nav-item:not(.active) .nav-dot { display: none; }
+
+.ai-optimizer { flex: none; font-size: 13px; }
+.ai-optimizer .ai-plan { gap: 10px; }
+.ai-plan-heading { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.ai-setup > summary { cursor: pointer; padding: 10px 0; color: var(--text-base); }
+.ai-plan-bar {
+  position: sticky; top: -18px; z-index: 2; padding: 12px 14px;
+  background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: 10px;
+}
+.ai-plan-bar label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.ai-plan-bar .ghost-btn:disabled { cursor: not-allowed; opacity: .5; }
+.ai-plan-bar #ai-count { margin-right: auto; font-variant-numeric: tabular-nums; }
+.ai-plan input[type=checkbox] { accent-color: var(--accent); width: 16px; height: 16px; flex: none; cursor: pointer; }
+.ai-plan-action input { margin-top: 1px; }
+.ai-plan-action:has(:checked) { border-color: var(--accent); background: var(--layer-2); }
+.ai-plan-action:hover { background: var(--layer-2); }
+.ai-plan-action strong { color: var(--text-strong); font-size: 14px; }
+.ai-plan-action p { margin-top: 4px; }
+.ai-plan-action span { min-width: 0; overflow-wrap: anywhere; }
+.ai-plan-action small { display: block; margin-top: 6px; font-size: 12px; user-select: text; }
+.ai-ok { color: var(--ok); }
+.ai-failure { color: var(--err); }
+.ai-plan-bar p { margin-top: 7px; }
+.ai-note, .ai-selection-status, .ai-plan-bar #ai-count { font-size: 12px; color: var(--text-base); }
+
+.quick-topic > summary { cursor: pointer; font-weight: 600; color: var(--text-strong); font-size: 14px; }
+.quick-topic > summary::marker { color: var(--accent); }
+.quick-topic[open] > summary { margin-bottom: 12px; }
+
+.ai-optimizer .primary-btn:enabled {
+  background: color-mix(in srgb, var(--accent) 65%, white);
+  color: #080d17; box-shadow: none;
+}
+.ai-optimizer button:disabled {
+  opacity: 1; background: var(--layer-2); color: var(--text-muted);
+  box-shadow: none; cursor: not-allowed; filter: none;
+}

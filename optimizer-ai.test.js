@@ -69,3 +69,31 @@ test('Free is the default on every start, independently of saved personal and ow
     assert.deepEqual(used, ['test-community', 'test-personal', 'test-community'])
   } finally { fs.rmSync(root, { recursive: true, force: true }) }
 })
+
+test('local Free profile, selected actions, journal and partial failure on revert', async t => {
+  const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'opt-plan-'))
+  t.after(() => fs.rmSync(userData, {recursive:true,force:true}))
+  fs.writeFileSync(path.join(userData,'ai-free.json'), JSON.stringify({encrypted:safeStorage.encryptString('test-only').toString('base64')}))
+  const items = loadCatalog(__dirname).filter(row => row.id !== 'amd-ryzen-cpu').slice(0,3)
+  const calls = []
+  const ai = createOptimizerAI({root:__dirname, userData, safeStorage,
+    collectHardware:async()=>({cpu:{Name:'CPU'}}),
+    request:async key=>{
+      assert.equal(key,'test-only')
+      return {summary:'Revisão', actions:items.map(({id})=>({id,reason:'teste'}))}
+    },
+    execute:async (id,cmd)=>{
+      calls.push(cmd)
+      return cmd === items[1].revert ? {ok:false,code:2,err:'simulado'} : {ok:true,code:0}
+    }})
+  assert.equal(ai.status().source,'free')
+  await ai.analyze('teste')
+  await assert.rejects(ai.apply([]),/Seleção/)
+  await ai.apply([items[2].id])
+  assert.deepEqual(calls,[items[2].apply])
+  const result=await ai.apply(items.map(row=>row.id),'revert')
+  assert.equal(result.ok,false)
+  assert.equal(result.results[1].error,'simulado')
+  assert.deepEqual(calls.slice(1),[items[0].revert,items[1].revert])
+  assert.equal(fs.readFileSync(path.join(userData,'ai-journal.jsonl'),'utf8').trim().split('\n').length,3)
+})

@@ -23,7 +23,7 @@
       <div class="titlebar-left">
         <div class="brand-pill">2X</div>
         <span class="brand-name">ComboStore Optimizer</span>
-        <span class="brand-version">v2.0.2 • 100% Combo 2X • Tempo Real + Monitoramento</span>
+        <span class="brand-version">v2.0.3</span>
         <span id="admin-badge" class="status-badge">Verificando Admin...</span>
       </div>
       <div class="titlebar-right">
@@ -44,19 +44,23 @@
     <div class="workspace">
       <!-- Left Icon Rail + Sidebar -->
       <aside class="sidebar">
-        <div class="nav-group">
-          <div class="nav-label">INÍCIO & MONITOR</div>
-          <button class="nav-item" data-tab="ai"><span>GPT Sol · Análise do PC</span></button>
+        <nav class="sidebar-links" aria-label="Navegação">
+        <details class="nav-topic" name="navigation" open>
+          <summary><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v10H3Z M9 20v-7h6v7"/></svg>Início e presets</summary>
+          <div class="topic-links">
           <button class="nav-item active" data-tab="quick">
-            <span class="nav-dot"></span><span>Início & Preset</span>
+            <span class="nav-dot"></span><span>Visão geral e presets</span>
           </button>
+          <button class="nav-item" data-tab="ai"><span class="nav-dot"></span><span>Análise com GPT Sol</span></button>
           <button class="nav-item" data-tab="monitor">
             <span class="nav-dot"></span><span>Monitoramento Ao Vivo</span>
           </button>
-        </div>
+          </div>
+        </details>
 
-        <div class="nav-group">
-          <div class="nav-label">TEMPO REAL (COMBOMEM)</div>
+        <details class="nav-topic" name="navigation">
+          <summary><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg>Tempo real</summary>
+          <div class="topic-links">
           <button class="nav-item" data-tab="ram">
             <span class="nav-dot"></span><span>Dashboard RAM</span>
           </button>
@@ -69,10 +73,12 @@
           <button class="nav-item" data-tab="ultra">
             <span class="nav-dot"></span><span>Modo Ultra</span>
           </button>
-        </div>
+          </div>
+        </details>
 
-        <div class="nav-group">
-          <div class="nav-label">OTIMIZAÇÃO</div>
+        <details class="nav-topic" name="navigation">
+          <summary><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5h14v14H5Z M9 9h6v6H9Z M9 2v3m6-3v3M2 9h3m-3 6h3M9 19v3m6-3v3m4-13h3m-3 6h3"/></svg>Desempenho</summary>
+          <div class="topic-links">
           <button class="nav-item" data-tab="cpu">
             <span class="nav-dot"></span><span>CPU & Energia</span>
           </button>
@@ -85,10 +91,12 @@
           <button class="nav-item" data-tab="network">
             <span class="nav-dot"></span><span>Rede & Ping</span>
           </button>
-        </div>
+          </div>
+        </details>
 
-        <div class="nav-group">
-          <div class="nav-label">SISTEMA & DISCO</div>
+        <details class="nav-topic" name="navigation">
+          <summary><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5h14l3 10v4H2v-4Z M2 14h20m-4 2.5h.1m-3 0h.1"/></svg>Sistema e disco</summary>
+          <div class="topic-links">
           <button class="nav-item" data-tab="wintweaks">
             <span class="nav-dot"></span><span>Tweaks Windows</span>
           </button>
@@ -101,18 +109,22 @@
           <button class="nav-item" data-tab="apps">
             <span class="nav-dot"></span><span>Desinstalador Pro</span>
           </button>
-        </div>
+          </div>
+        </details>
 
-        <div class="nav-group">
-          <div class="nav-label">CONFIG & VISUAL</div>
+        <details class="nav-topic" name="navigation">
+          <summary><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h4m4 0h10 M3 12h10m4 0h4 M3 18h5m4 0h9 M7 4v4h4V4Z M13 10v4h4v-4Z M8 16v4h4v-4Z"/></svg>Preferências</summary>
+          <div class="topic-links">
           <button class="nav-item" data-tab="settings">
             <span class="nav-dot"></span><span>Configurações</span>
           </button>
           <button class="nav-item" data-tab="appearance">
             <span class="nav-dot"></span><span>Temas & Cyberpunk</span>
           </button>
-        </div>
+          </div>
+        </details>
 
+        </nav>
         <div class="sidebar-footer">
           <div class="telemetry-mini">
             <div class="tele-row">

@@ -70,7 +70,14 @@ function createOptimizerAI({ root, userData, safeStorage, collectHardware, execu
   const journalPath = path.join(userData, 'ai-journal.jsonl')
   let plan = null, controller = null, busy = false
   const bundlePath = path.join(root, 'credentials.bundle.json')
+  const localFree = path.join(userData, 'ai-free.json')
   function readFreeKey() {
+    if (fs.existsSync(localFree)) {
+      try {
+        const data = JSON.parse(fs.readFileSync(localFree, 'utf8'))
+        return safeStorage.decryptString(Buffer.from(data.encrypted, 'base64')).trim()
+      } catch { return '' }
+    }
     if (!fs.existsSync(bundlePath)) return ''
     const bundle = JSON.parse(fs.readFileSync(bundlePath, 'utf8').replace(/^\uFEFF/, ''))
     return typeof bundle.xingchi === 'string' ? bundle.xingchi.trim() : ''

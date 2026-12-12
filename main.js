@@ -809,7 +809,7 @@ function discordSendActivity() {
         args: {
           pid: process.pid,
           activity: {
-            details: "ComboStore Optimizer v2.0.2",
+            details: "ComboStore Optimizer v2.0.3",
             state: stateTxt,
             timestamps: { start: DISCORD_BOOT_TS },
             assets: { large_image: "https://raw.githubusercontent.com/iago2024/codex-combostore/main/release/c2x-rpc.png", large_text: "ComboStore Optimizer" },
@@ -880,11 +880,11 @@ function updateTrayMenu() {
   const free = os.freemem()
   const usedPct = Math.round(((total - free) / total) * 100)
   const ultraArmed = !!appConfig.ultraMode && !appConfig.ultraPaused
-  tray.setToolTip(`ComboStore Optimizer v2.0.2 • RAM ${usedPct}% • Rebaixados: ${rtStats.demotedCount}${ultraArmed ? " • MODO ULTRA" : ""}`)
+  tray.setToolTip(`ComboStore Optimizer v2.0.3 • RAM ${usedPct}% • Rebaixados: ${rtStats.demotedCount}${ultraArmed ? " • MODO ULTRA" : ""}`)
 
   const menu = Menu.buildFromTemplate([
     {
-      label: `ComboStore Optimizer v2.0.2 (RAM ${usedPct}% | Rebaixados: ${rtStats.demotedCount})`,
+      label: `ComboStore Optimizer v2.0.3 (RAM ${usedPct}% | Rebaixados: ${rtStats.demotedCount})`,
       enabled: false,
     },
     { type: "separator" },

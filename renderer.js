@@ -6,7 +6,7 @@
 
   const TAB_META = {
     ai: { title: "GPT Sol 6.1 · Otimização por Hardware", sub: "Analisa o PC medido e propõe ações do catálogo. Revise o plano e escolha o que aplicar.", hasBulk: false },
-    quick: { title: "Início & Preset Completo", sub: "Visão geral da máquina, 4 níveis de preset FPS (Máximo ao Mínimo) e acesso rápido ao E:\\oti unificado.", hasBulk: true },
+    quick: { title: "Visão geral", sub: "Confira o hardware e escolha um perfil de desempenho.", hasBulk: true },
     monitor: { title: "Monitoramento de Hardware Ao Vivo", sub: "Sensores em tempo real: uso e temperatura de CPU/GPU, clocks, VRAM, núcleos individuais, rede, discos e motor ComboMem.", hasBulk: false },
     ram: { title: "Dashboard RAM (ComboMem Tempo Real)", sub: "Resumo de hardware, gauge ao vivo, limpeza nativa de 5 níveis Kernel, auto-limpeza por limite/timer e processos.", hasBulk: false },
     autoprio: { title: "Priorização Automática", sub: "Eleva o app/jogo em foco e rebaixa processos pesados em 2º plano com I/O, Memória e Efficiency Mode (compatível com anti-cheats).", hasBulk: false },
@@ -155,6 +155,7 @@
 
   document.getElementById("btn-wintweaks").onclick = () => {
     document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.tab === "wintweaks"));
+    document.querySelector('.nav-item[data-tab="wintweaks"]').closest("details").open = true;
     currentTab = "wintweaks";
     renderTab();
   };
@@ -495,6 +496,7 @@ Write-Output "Preset Nivel 4 (MINIMO - Seguro/Padrao) aplicado."
     renderTab();
   }
 
+  let quickTopic = "profiles";
   function renderQuickTab() {
     const wrap = document.createElement("div");
     wrap.style.display = "flex";
@@ -529,12 +531,12 @@ Write-Output "Preset Nivel 4 (MINIMO - Seguro/Padrao) aplicado."
     wrap.appendChild(stats);
 
     // 4-Level Tier Presets Section (Max to Min)
-    const tierBox = document.createElement("div");
-    tierBox.className = "panel-box";
+    const tierBox = document.createElement("details");
+    tierBox.className = "panel-box quick-topic";
     tierBox.innerHTML = `
-      <div class="cm-sec-title">4 PRESETS DE OTIMIZAÇÃO E FPS (DO MÁXIMO AO MÍNIMO)</div>
+      <summary>Perfis de desempenho</summary>
       <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">
-        Escolha o nível desejado: cada preset configura em 1 clique o motor Tempo Real (ComboMem + Modo Ultra), CPU/C-States/Energia e os tweaks de Windows/GPU/Rede.
+        Cada perfil altera ajustes de energia, CPU, GPU, memória, rede e Windows.
       </p>
       <div id="tier-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;"></div>
     `;
@@ -563,9 +565,20 @@ Write-Output "Preset Nivel 4 (MINIMO - Seguro/Padrao) aplicado."
       card.querySelector(".js-tier-apply").onclick = () => applyTierPreset(p);
       tGrid.appendChild(card);
     }
-    wrap.appendChild(tierBox);
-
-    wrap.appendChild(renderTweakCards(tweaks.quick || []));
+    const quickBox = document.createElement("details");
+    quickBox.className = "panel-box quick-topic";
+    quickBox.innerHTML = "<summary>Ajustes rápidos</summary>";
+    quickBox.append(renderTweakCards(tweaks.quick || []));
+    for (const [key, panel] of [["profiles",tierBox],["tweaks",quickBox]]) {
+      panel.name = "quick-sections";
+      panel.open = key === quickTopic;
+      panel.ontoggle = () => {
+        if (!panel.isConnected) return;
+        if (panel.open) quickTopic = key;
+        else if (quickTopic === key) quickTopic = "";
+      };
+      wrap.append(panel);
+    }
     return wrap;
   }
 
@@ -1968,6 +1981,7 @@ Write-Output "Preset Nivel 4 (MINIMO - Seguro/Padrao) aplicado."
   let aiPlan = null;
   let aiSource = null;
   let aiBusy = false;
+  let aiResults = new Map();
   let aiGoal = "Jogos com estabilidade e baixa latência, preservando o uso normal do PC.";
   let aiMessage = "A análise envia à Xingchi os modelos de CPU/GPU, memória, Windows, discos, bateria e plano de energia. Não inclui hostname, números de série ou arquivos pessoais.";
   const aiSelected = new Set();
@@ -2003,7 +2017,7 @@ Write-Output "Preset Nivel 4 (MINIMO - Seguro/Padrao) aplicado."
         settings.querySelector("#ai-personal").hidden = aiSource !== "personal";
         settings.querySelector("#ai-save-key").disabled = aiBusy;
         keyStatus.textContent = {
-          free: "Conexão incluída · cota da comunidade",
+          free: "Cota da comunidade",
           owner: "Valida o PC, o perfil do Windows e o IP ao analisar",
           personal: available ? "Chave salva neste Windows" : "Salve sua chave para analisar",
           environment: "Configurada no ambiente"
@@ -2023,47 +2037,141 @@ Write-Output "Preset Nivel 4 (MINIMO - Seguro/Padrao) aplicado."
     };
     settings.querySelector("#ai-cancel").onclick = () => api.aiCancel();
     settings.querySelector("#ai-analyze").onclick = async () => {
-      aiBusy = true; aiPlan = null; aiSelected.clear(); aiMessage = "Coletando hardware e consultando o modelo. Limite de 90 segundos."; renderTab();
+      aiBusy = true; aiPlan = null; aiResults.clear(); aiSelected.clear(); aiMessage = "Coletando hardware e consultando o modelo. Limite de 90 segundos."; renderTab();
       try {
         const result = await api.aiAnalyze(aiGoal, aiSource);
         if (!result.ok) throw new Error(result.error);
-        aiPlan = result.data; aiMessage = "Plano pronto para revisão. Nenhum ajuste foi aplicado pela análise.";
+        aiPlan = result.data; aiMessage = aiPlan.actions.length ? "Marque os ajustes que deseja aplicar." : "Nenhum ajuste indicado. Revise o objetivo para fazer outra análise.";
       } catch (error) { aiMessage = error.message; }
-      finally { aiBusy = false; renderTab(); }
+      finally { aiBusy = false; if (currentTab === "ai") { renderTab(); tabContent.scrollTop = 0; } }
     };
     if (aiPlan) {
-      const planBox = document.createElement("section"); planBox.className = "panel-box";
-      const title = document.createElement("h3"); title.textContent = "Plano específico para este PC";
-      const summary = document.createElement("p"); summary.textContent = aiPlan.summary;
-      planBox.append(title, summary);
-      for (const warning of aiPlan.warnings || []) { const line = document.createElement("p"); line.className = "ai-plan-warning"; line.textContent = warning; planBox.append(line); }
+      settings.querySelector("#ai-message").hidden = true;
+      const setup = document.createElement("details");
+      setup.className = "ai-setup";
+      const toggle = document.createElement("summary");
+      toggle.textContent = "Objetivo e conexão · Nova análise";
+      setup.append(toggle, settings);
+      wrapper.append(setup);
+
+      const planBox = document.createElement("section");
+      planBox.className = "panel-box ai-plan";
+      const header = document.createElement("div");
+      header.className = "ai-plan-heading";
+      const title = document.createElement("h3");
+      title.textContent = "Recomendações para este PC";
+      const reset = document.createElement("button");
+      reset.className = "ghost-btn";
+      reset.textContent = "Nova análise";
+      reset.disabled = aiBusy;
+      reset.onclick = () => { setup.open = true; settings.querySelector("#ai-goal").focus(); };
+      header.append(title, reset);
+      const summary = document.createElement("p");
+      summary.textContent = aiPlan.summary;
+      planBox.append(header, summary);
+      wrapper.prepend(planBox);
+      for (const warning of aiPlan.warnings || []) {
+        const line = document.createElement("p");
+        line.className = "ai-plan-warning"; line.textContent = warning;
+        planBox.append(line);
+      }
+      const status = document.createElement("p");
+      status.className = "ai-selection-status";
+      status.setAttribute("role","status");
+      status.textContent = aiMessage;
+      if (!aiPlan.actions.length) {
+        planBox.append(status);
+        setup.open = true;
+        return wrapper;
+      }
+
+      const bar = document.createElement("div");
+      bar.className = "ai-plan-bar";
+      bar.innerHTML = '<div class="ai-actions"><label><input type="checkbox" id="ai-select-all"> Selecionar todas</label><span id="ai-count"></span><button class="primary-btn" id="ai-apply">Aplicar selecionadas</button><button class="ghost-btn" id="ai-revert">Reverter selecionadas</button></div>';
+      bar.append(status);
+      planBox.append(bar);
+      const all = bar.querySelector("#ai-select-all");
+      const apply = bar.querySelector("#ai-apply");
+      const revert = bar.querySelector("#ai-revert");
+      const checks = new Map();
+      const updateSelection = () => {
+        const total = aiPlan.actions.length;
+        const count = aiSelected.size;
+        bar.querySelector("#ai-count").textContent = count + " de " + total;
+        all.checked = count === total;
+        all.indeterminate = count > 0 && count < total;
+        all.disabled = aiBusy;
+        apply.disabled = revert.disabled = aiBusy || !count;
+        for (const [id, input] of checks) {
+          input.checked = aiSelected.has(id);
+          input.disabled = aiBusy;
+        }
+      };
+      const selectionChanged = () => {
+        aiMessage = aiSelected.size ? "Apenas os ajustes marcados serão alterados." : "Marque os ajustes que deseja aplicar.";
+        status.textContent = aiMessage;
+        updateSelection();
+      };
+      all.onchange = () => {
+        aiSelected.clear();
+        if (all.checked) for (const action of aiPlan.actions) aiSelected.add(action.id);
+        selectionChanged();
+      };
       for (const action of aiPlan.actions) {
-        const row = document.createElement("label"); row.className = "ai-plan-action";
-        const input = document.createElement("input"); input.type = "checkbox"; input.checked = aiSelected.has(action.id); input.disabled = aiBusy;
-        input.onchange = () => { input.checked ? aiSelected.add(action.id) : aiSelected.delete(action.id); };
-        const text = document.createElement("span"); const name = document.createElement("strong"); name.textContent = action.title;
-        const reason = document.createElement("p"); reason.textContent = action.reason;
-        text.append(name, reason); row.append(input, text); planBox.append(row);
-      }
-      const note = document.createElement("p"); note.textContent = "A aplicação usa apenas os comandos locais do catálogo. Reverter usa os valores predefinidos desses comandos; não é uma restauração exata da configuração anterior. Crie um ponto de restauração pelo botão do topo antes de alterar o sistema."; planBox.append(note);
-      const actions = document.createElement("div"); actions.className = "ai-actions";
-      for (const [mode, label] of [["apply", "Aplicar selecionados"], ["revert", "Reverter selecionados"]]) {
-        const button = document.createElement("button"); button.className = mode === "apply" ? "primary-btn" : "ghost-btn"; button.textContent = label; button.disabled = aiBusy || !aiPlan.actions.length;
-        button.onclick = async () => {
-          if (!aiSelected.size) { aiMessage = "Selecione pelo menos uma ação do plano."; renderTab(); return; }
-          aiBusy = true; aiMessage = "Executando a seleção revisada..."; renderTab();
-          try {
-            const result = await api.aiApply([...aiSelected], mode);
-            if (!result.ok) throw new Error(result.error);
-            const data = result.data;
-            aiMessage = data.results.map(item => `${item.title}: ${item.ok ? "concluído" : "falhou"} (código ${item.code})`).join("\n");
-            appendLog(aiMessage, data.ok ? "ok" : "err");
-          } catch (error) { aiMessage = error.message; }
-          finally { aiBusy = false; renderTab(); }
+        const row = document.createElement("label");
+        row.className = "ai-plan-action";
+        const input = document.createElement("input");
+        input.type = "checkbox";
+        checks.set(action.id, input);
+        input.onchange = () => {
+          if (input.checked) aiSelected.add(action.id);
+          else aiSelected.delete(action.id);
+          selectionChanged();
         };
-        actions.append(button);
+        const text = document.createElement("span");
+        const name = document.createElement("strong"); name.textContent = action.title;
+        const reason = document.createElement("p"); reason.textContent = action.reason;
+        text.append(name, reason);
+        const result = aiResults.get(action.id);
+        if (result) {
+          const line = document.createElement("small");
+          line.className = result.ok ? "ai-ok" : "ai-failure";
+          line.textContent = result.ok ? (result.mode === "apply" ? "Aplicado" : "Revertido") :
+            "Falhou (" + result.code + ") · " + (result.error || "Confira o console.");
+          text.append(line);
+        }
+        row.append(input, text);
+        planBox.append(row);
       }
-      planBox.append(actions); wrapper.append(planBox);
+      const note = document.createElement("p");
+      note.className = "ai-note";
+      note.textContent = "Antes de aplicar, crie um ponto de restauração. Reverter usa os valores padrão do catálogo e pode diferir da configuração anterior.";
+      planBox.append(note);
+      updateSelection();
+      async function executeSelection(mode) {
+        if (aiBusy || !aiSelected.size) return;
+        const ids = aiPlan.actions.filter(a => aiSelected.has(a.id)).map(a => a.id);
+        aiBusy = true;
+        updateSelection();
+        aiMessage = mode === "apply" ? "Aplicando ajustes…" : "Revertendo ajustes…";
+        for (const id of ids) aiResults.delete(id);
+        renderTab();
+        try {
+          const result = await api.aiApply(ids, mode);
+          if (!result.ok) throw new Error(result.error);
+          const results = result.data.results;
+          for (const item of results) aiResults.set(item.id, item);
+          const completed = results.filter(item => item.ok).length;
+          const skipped = ids.length - results.length;
+          aiMessage = completed + " de " + ids.length + (mode === "apply" ? " aplicados." : " revertidos.");
+          if (!result.data.ok) aiMessage += " Falha em " + (results.find(item => !item.ok)?.title || "um ajuste") + ".";
+          if (skipped) aiMessage += " Sem executar: " + skipped + ".";
+          appendLog(aiMessage, result.data.ok ? "ok" : "err");
+        } catch (error) { aiMessage = error.message; }
+        finally { aiBusy = false; if (currentTab === "ai") renderTab(); }
+      }
+      apply.onclick = () => executeSelection("apply");
+      revert.onclick = () => executeSelection("revert");
     }
     return wrapper;
   }
@@ -2102,6 +2210,7 @@ Write-Output "Preset Nivel 4 (MINIMO - Seguro/Padrao) aplicado."
       document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       currentTab = btn.dataset.tab;
+      tabContent.scrollTop = 0;
       renderTab();
       if (currentTab === "apps" && !appCache.length) loadApps();
       if (currentTab === "ram" && !ramProcs.length) loadRamProcesses();
@@ -2166,6 +2275,6 @@ Write-Output "Preset Nivel 4 (MINIMO - Seguro/Padrao) aplicado."
     renderTab();
     refreshTelemetry();
     setInterval(refreshTelemetry, 3500);
-    appendLog("ComboStore Optimizer v2.0.2 iniciado. Motor ComboMem Tempo Real + Modo Ultra + CPU prontos.", "ok");
+    appendLog("ComboStore Optimizer v2.0.3 iniciado. Motor ComboMem Tempo Real + Modo Ultra + CPU prontos.", "ok");
   })();
 })();

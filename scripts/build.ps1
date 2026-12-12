@@ -42,7 +42,10 @@ $launcher = Join-Path $buildRoot 'Launcher.cs'
 $exe = Join-Path $OutputDirectory "ComboStoreOptimizer-v$version-win-x64.exe"
 & 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe' /nologo /target:winexe /optimize+ /platform:x64 "/win32icon:$projectRoot\c2x.ico" "/resource:$payload,payload.zip" /reference:System.IO.Compression.dll /reference:System.IO.Compression.FileSystem.dll /reference:System.Windows.Forms.dll "/out:$exe" $launcher
 if ($LASTEXITCODE -ne 0) { throw 'Launcher compilation failed.' }
-$hash = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+$sha = [System.Security.Cryptography.SHA256]::Create()
+$stream = [System.IO.File]::OpenRead($exe)
+try { $hash = [BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-', '').ToLowerInvariant() }
+finally { $stream.Dispose(); $sha.Dispose() }
 [IO.File]::WriteAllText((Join-Path $OutputDirectory 'Optimizer-SHA256SUMS.txt'), "$hash  $([IO.Path]::GetFileName($exe))`n", [Text.Encoding]::ASCII)
 Write-Output "Build: $exe"
 Write-Output "SHA256: $hash"
